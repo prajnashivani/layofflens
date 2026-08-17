@@ -1,0 +1,29 @@
+# Observability overlay — opt-in
+# Usage: docker compose -f infra/compose/docker-compose.yml -f infra/compose/docker-compose.observability.yml up
+
+name: layofflens
+
+services:
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:v0.10.7
+    environment:
+      ZO_ROOT_USER_EMAIL: admin@layofflens.local
+      ZO_ROOT_USER_PASSWORD: ${OPENOBSERVE_PASSWORD:-changeme_local_only}
+    ports:
+      - "5080:5080"
+    volumes:
+      - openobserve_data:/data
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.103.1
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ../../observability/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    depends_on:
+      - openobserve
+
+volumes:
+  openobserve_data:
