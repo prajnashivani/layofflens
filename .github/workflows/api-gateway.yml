@@ -1,0 +1,40 @@
+name: api-gateway
+
+on:
+  pull_request:
+    paths:
+      - "services/api-gateway/**"
+      - "packages/layofflens-common/**"
+      - "shared/contracts/**"
+  push:
+    branches: [main]
+    paths:
+      - "services/api-gateway/**"
+      - "packages/layofflens-common/**"
+      - "shared/contracts/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          pip install -e ../../packages/layofflens-common[dev]
+          pip install -e ".[dev]"
+          pip install pyyaml
+      - name: Ruff
+        run: ruff check src tests && ruff format --check src tests
+      - name: Mypy
+        run: mypy src
+      - name: Unit tests
+        run: pytest tests/unit -q
+      - name: Contract validation
+        working-directory: .
+        run: python scripts/validate_contracts.py
