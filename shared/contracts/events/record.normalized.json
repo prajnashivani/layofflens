@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://layofflens.local/events/record.normalized.json",
+  "title": "record.normalized",
+  "type": "object",
+  "required": [
+    "record_id",
+    "employer_name",
+    "source",
+    "employee_count",
+    "normalized_at"
+  ],
+  "properties": {
+    "record_id": { "type": "string", "format": "uuid" },
+    "employer_name": { "type": "string" },
+    "source": {
+      "type": "string",
+      "enum": ["warn_portal", "career_page", "press"]
+    },
+    "state": { "type": "string" },
+    "employee_count": { "type": "integer", "minimum": 0 },
+    "effective_date": { "type": "string", "format": "date" },
+    "normalized_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

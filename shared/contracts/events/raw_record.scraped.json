@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://layofflens.local/events/raw_record.scraped.json",
+  "title": "raw_record.scraped",
+  "type": "object",
+  "required": ["source", "employer_name", "raw_payload", "scraped_at"],
+  "properties": {
+    "source": {
+      "type": "string",
+      "enum": ["warn_portal", "career_page", "press"]
+    },
+    "employer_name": { "type": "string" },
+    "state": { "type": "string", "minLength": 2, "maxLength": 2 },
+    "employee_count": { "type": "integer", "minimum": 0 },
+    "raw_payload": { "type": "object" },
+    "scraped_at": { "type": "string", "format": "date-time" },
+    "collector_run_id": { "type": "string", "format": "uuid" }
+  },
+  "additionalProperties": false
+}

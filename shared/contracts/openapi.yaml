@@ -1,0 +1,266 @@
+openapi: 3.1.0
+info:
+  title: LayoffLens API
+  version: 0.1.0
+  description: |
+    Public REST API for the LayoffLens dashboard.
+    Generated TypeScript client lives in frontend/dashboard/src/api/.
+servers:
+  - url: http://localhost:8000
+    description: Local development
+
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Health check
+      tags: [system]
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /v1/filings:
+    get:
+      operationId: listFilings
+      summary: List layoff filings
+      tags: [filings]
+      parameters:
+        - name: employer
+          in: query
+          schema:
+            type: string
+        - name: state
+          in: query
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 2
+        - name: min_confidence
+          in: query
+          schema:
+            type: number
+            minimum: 0
+            maximum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Paginated filings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FilingListResponse"
+
+  /v1/filings/{filing_id}:
+    get:
+      operationId: getFiling
+      summary: Get a single filing
+      tags: [filings]
+      parameters:
+        - name: filing_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Filing detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Filing"
+        "404":
+          description: Not found
+
+  /v1/search:
+    get:
+      operationId: searchEmployers
+      summary: Search employers and signals
+      tags: [search]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+
+  /v1/alerts/rules:
+    get:
+      operationId: listAlertRules
+      summary: List watch rules
+      tags: [alerts]
+      responses:
+        "200":
+          description: Watch rules
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlertRuleListResponse"
+    post:
+      operationId: createAlertRule
+      summary: Create a watch rule
+      tags: [alerts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertRuleCreate"
+      responses:
+        "201":
+          description: Rule created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlertRule"
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        service:
+          type: string
+
+    Filing:
+      type: object
+      required:
+        - id
+        - employer_name
+        - state
+        - employee_count
+        - confidence_score
+        - effective_date
+        - sources
+      properties:
+        id:
+          type: string
+          format: uuid
+        employer_name:
+          type: string
+        state:
+          type: string
+        employee_count:
+          type: integer
+        confidence_score:
+          type: number
+          minimum: 0
+          maximum: 1
+        effective_date:
+          type: string
+          format: date
+        sources:
+          type: array
+          items:
+            type: string
+            enum: [warn_portal, career_page, press]
+
+    FilingListResponse:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Filing"
+        total:
+          type: integer
+
+    SearchResult:
+      type: object
+      required: [employer_name, confidence_score]
+      properties:
+        employer_name:
+          type: string
+        confidence_score:
+          type: number
+        latest_filing_id:
+          type: string
+          format: uuid
+
+    SearchResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchResult"
+
+    AlertRule:
+      type: object
+      required: [id, name, min_confidence, channels]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        employer_pattern:
+          type: string
+        state:
+          type: string
+        min_confidence:
+          type: number
+        channels:
+          type: array
+          items:
+            type: string
+            enum: [email, webhook]
+
+    AlertRuleCreate:
+      type: object
+      required: [name, min_confidence, channels]
+      properties:
+        name:
+          type: string
+        employer_pattern:
+          type: string
+        state:
+          type: string
+        min_confidence:
+          type: number
+          default: 0.7
+        channels:
+          type: array
+          items:
+            type: string
+            enum: [email, webhook]
+        webhook_url:
+          type: string
+          format: uri
+
+    AlertRuleListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AlertRule"

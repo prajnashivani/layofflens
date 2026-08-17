@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://layofflens.local/events/signal.scored.json",
+  "title": "signal.scored",
+  "type": "object",
+  "required": [
+    "signal_id",
+    "employer_name",
+    "confidence_score",
+    "sources",
+    "scored_at"
+  ],
+  "properties": {
+    "signal_id": { "type": "string", "format": "uuid" },
+    "employer_name": { "type": "string" },
+    "state": { "type": "string" },
+    "employee_count": { "type": "integer" },
+    "confidence_score": { "type": "number", "minimum": 0, "maximum": 1 },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["warn_portal", "career_page", "press"]
+      },
+      "minItems": 1
+    },
+    "effective_date": { "type": "string", "format": "date" },
+    "scored_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}
